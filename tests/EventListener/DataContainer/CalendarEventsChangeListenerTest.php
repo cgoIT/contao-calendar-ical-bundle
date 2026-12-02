@@ -91,6 +91,7 @@ final class CalendarEventsChangeListenerTest extends ContaoTestCase
         $event = new CalendarEventsModel();
         $event->id = $id;
         $event->pid = $pid;
+
         Registry::getInstance()->register($event);
     }
 
@@ -104,7 +105,6 @@ final class CalendarEventsChangeListenerTest extends ContaoTestCase
             ->method('__get')
             ->willReturnCallback(static fn (string $key): int|null => 'id' === $key ? $id : null)
         ;
-
         $dc
             ->method('getCurrentRecord')
             ->willReturn($record)

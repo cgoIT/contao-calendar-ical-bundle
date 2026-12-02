@@ -108,6 +108,7 @@ class EventlistIcsExportController
     private function exportEventlist(Request $request, int $eventlistId): Response
     {
         $this->contaoFramework->initialize();
+
         $this->loadLanguageFiles();
 
         // Only eventlists the current visitor is allowed to see can be exported
@@ -156,6 +157,7 @@ class EventlistIcsExportController
         }
 
         $format = (string) $objEventlist->cal_format;
+
         $year = (int) $request->query->get('year');
         $month = (int) $request->query->get('month');
         $day = (int) $request->query->get('day');
@@ -207,6 +209,7 @@ class EventlistIcsExportController
         $row = $objEventlist->row();
         $row['cal_calendar'] = $calendarIds;
         $row['cal_format'] = $format;
+
         $module = new EventlistModule($row);
 
         [$start, $end] = $module->getPeriod($date, $format);

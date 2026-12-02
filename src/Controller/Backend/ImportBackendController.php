@@ -86,12 +86,14 @@ class ImportBackendController extends AbstractBackendController
         $this->loadLanguageFiles();
 
         $session = $request->getSession();
+
         $state = $session->get(self::SESSION_KEY.$id);
         $state = \is_array($state) ? $state : null;
 
         // An import that was left without finishing it is dropped, so that a new file can be uploaded
         if (null !== $state && !$this->isStateValid($state)) {
             $this->deleteFile($state);
+
             $session->remove(self::SESSION_KEY.$id);
             $state = null;
         }
@@ -99,6 +101,7 @@ class ImportBackendController extends AbstractBackendController
         // The user cancels at step 2
         if (null !== $state && $request->request->has('abort')) {
             $this->deleteFile($state);
+
             $session->remove(self::SESSION_KEY.$id);
 
             return new RedirectResponse($request->getUri());
@@ -194,9 +197,7 @@ class ImportBackendController extends AbstractBackendController
         $this->dataContainer->initialize(
             (int) $calendar->id,
             $differs ? 'timezone_differs' : 'timezone_missing',
-            [
-                'timezone' => (string) Config::get('timeZone'),
-            ],
+            ['timezone' => (string) Config::get('timeZone')],
         );
 
         $boxes = $this->renderBoxes();
@@ -205,6 +206,7 @@ class ImportBackendController extends AbstractBackendController
             $values = $this->dataContainer->getValues();
 
             $this->runImport($calendar, $state, $differs ? null : (string) $values['timezone'], $differs && !empty($values['correctTimezone']));
+
             $request->getSession()->remove(self::SESSION_KEY.$calendar->id);
 
             return $this->redirectToCalendar($calendar);
@@ -237,6 +239,7 @@ class ImportBackendController extends AbstractBackendController
         // Nothing could be imported, so the import is dropped (and nothing is deleted in the calendar)
         if ([] === $preview['header']) {
             Message::addError($GLOBALS['TL_LANG']['ERR']['csv_parse_error']);
+
             $this->csvImport->delete($state['file']);
             $request->getSession()->remove(self::SESSION_KEY.$calendar->id);
 
@@ -252,6 +255,7 @@ class ImportBackendController extends AbstractBackendController
                 'timeFormat' => $GLOBALS['TL_LANG']['tl_calendar_events']['timeFormat'],
             ],
         );
+
         $this->dataContainer->defineMappingFields($preview['header'], $this->csvImport->getCalendarFields());
 
         $boxes = $this->renderBoxes();
@@ -267,6 +271,7 @@ class ImportBackendController extends AbstractBackendController
             }
 
             $this->runCsvImport($calendar, $state, $this->dataContainer->getValues(), $mapping);
+
             $request->getSession()->remove(self::SESSION_KEY.$calendar->id);
 
             return $this->redirectToCalendar($calendar);
@@ -324,9 +329,11 @@ class ImportBackendController extends AbstractBackendController
             }
         } catch (\InvalidArgumentException $e) {
             Message::addError($GLOBALS['TL_LANG']['ERR']['csv_parse_error']);
+
             $this->logger->error('Could not read csv file "'.$state['file'].'": '.$e->getMessage());
         } catch (\Throwable $e) {
             Message::addError($GLOBALS['TL_LANG']['ERR']['import_failed']);
+
             $this->logger->error('Could not import csv file "'.$state['file'].'": '.$e->getMessage(), ['exception' => $e]);
         } finally {
             $this->csvImport->delete($state['file']);
@@ -350,6 +357,7 @@ class ImportBackendController extends AbstractBackendController
             $cal = $this->importer->load($state['file'], $calendar);
         } catch (\InvalidArgumentException $e) {
             Message::addError($GLOBALS['TL_LANG']['ERR']['ics_parse_error']);
+
             $this->logger->error('Could not import ics file "'.$state['file'].'": '.$e->getMessage());
             $this->importer->delete($state['file']);
 
@@ -386,6 +394,7 @@ class ImportBackendController extends AbstractBackendController
 
         if ([] === $header) {
             Message::addError($GLOBALS['TL_LANG']['ERR']['csv_parse_error']);
+
             $this->csvImport->delete($state['file']);
 
             return;
@@ -405,6 +414,7 @@ class ImportBackendController extends AbstractBackendController
             $cal ??= $this->importer->load($state['file'], $calendar);
         } catch (\InvalidArgumentException $e) {
             Message::addError($GLOBALS['TL_LANG']['ERR']['ics_parse_error']);
+
             $this->logger->error('Could not read ics file "'.$state['file'].'": '.$e->getMessage());
             $this->importer->delete($state['file']);
 
@@ -429,6 +439,7 @@ class ImportBackendController extends AbstractBackendController
         } catch (\Throwable $e) {
             // The importer deletes the uploaded file in any case
             Message::addError($GLOBALS['TL_LANG']['ERR']['import_failed']);
+
             $this->logger->error('Could not import ics file "'.$state['file'].'": '.$e->getMessage(), ['exception' => $e]);
         }
     }

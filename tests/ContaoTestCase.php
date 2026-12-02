@@ -94,7 +94,9 @@ abstract class ContaoTestCase extends TestCase
 
         // Initializes the legacy configuration (defaults) once
         Config::getInstance();
+
         $GLOBALS['TL_CONFIG']['timeZone'] = 'Europe/Berlin';
+
         $GLOBALS['TL_MODELS']['tl_calendar'] = CalendarModel::class;
         $GLOBALS['TL_MODELS']['tl_calendar_events'] = CalendarEventsModel::class;
         $GLOBALS['TL_MODELS']['tl_content'] = ContentModel::class;

@@ -80,6 +80,7 @@ class CsvParser
         }
 
         $line = (string) fgets($file);
+
         fclose($file);
 
         $counts = [',' => 0, ';' => 0];

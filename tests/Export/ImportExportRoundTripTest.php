@@ -143,8 +143,11 @@ final class ImportExportRoundTripTest extends DatabaseTestCase
         $feed = $this->vevent('again', 'DTSTART:20240501T160000Z', 'DTEND:20240501T180000Z', 'SUMMARY:Immer gleich', 'RRULE:FREQ=WEEKLY;COUNT=3');
 
         $this->importIcs($feed);
+
         $first = $this->normalize($this->export());
+
         $this->importIcs($feed);
+
         $second = $this->normalize($this->export());
 
         $this->assertSame($first, $second);

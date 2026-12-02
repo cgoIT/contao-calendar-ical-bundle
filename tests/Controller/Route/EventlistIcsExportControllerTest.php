@@ -42,6 +42,7 @@ final class EventlistIcsExportControllerTest extends ContaoTestCase
         parent::setUp();
 
         $this->bootContao();
+
         $GLOBALS['TL_LANG']['MSC'] = ['cal_empty' => '', 'cal_emptyDay' => '', 'cal_emptyMonth' => '', 'cal_emptyYear' => ''];
     }
 
@@ -116,6 +117,7 @@ final class EventlistIcsExportControllerTest extends ContaoTestCase
     public function testRespondsWithNoContentIfNoCalendarIsAccessible(): void
     {
         $called = false;
+
         $source = static function () use (&$called): array {
             $called = true;
 
@@ -139,6 +141,7 @@ final class EventlistIcsExportControllerTest extends ContaoTestCase
     public function testCollectsTheEventsOfThePeriodOfTheFormatAndTheUrl(string $format, array $query, bool $ignoreDynamic, string $expectedStart, string $expectedEnd): void
     {
         $period = [];
+
         $source = static function (EventlistModule $module, array $calendarIds, bool|null $featured, int $start, int $end) use (&$period): array {
             $period = [date('Y-m-d H:i:s', $start), date('Y-m-d H:i:s', $end)];
 
@@ -168,6 +171,7 @@ final class EventlistIcsExportControllerTest extends ContaoTestCase
     public function testIgnoresTheUrlForARelativeRange(): void
     {
         $period = [];
+
         $source = static function (EventlistModule $module, array $calendarIds, bool|null $featured, int $start, int $end) use (&$period): array {
             $period = [$start, $end];
 
@@ -191,6 +195,7 @@ final class EventlistIcsExportControllerTest extends ContaoTestCase
     public function testPassesTheFeaturedSettingOnToTheEvents(string $setting, bool|null $expected): void
     {
         $featured = 'not called';
+
         $source = static function (EventlistModule $module, array $calendarIds, bool|null $value) use (&$featured): array {
             $featured = $value;
 
@@ -236,6 +241,7 @@ final class EventlistIcsExportControllerTest extends ContaoTestCase
     public function testDoesNotCacheTheResponseOfProtectedElements(): void
     {
         $event = $this->event();
+
         $security = $this->createStub(Security::class);
         $security
             ->method('isGranted')
@@ -250,6 +256,7 @@ final class EventlistIcsExportControllerTest extends ContaoTestCase
     public function testDoesNotCacheTheResponseWithEventsOfAProtectedCalendar(): void
     {
         $event = $this->event();
+
         $calendar = new CalendarModel();
         $calendar->id = 1;
         $calendar->protected = true;
@@ -333,6 +340,7 @@ final class EventlistIcsExportControllerTest extends ContaoTestCase
         $calendar->title = 'Club';
 
         $security ??= $this->createStub(Security::class);
+
         $parser = $this->createStub(InsertTagParser::class);
         $parser
             ->method('replaceInline')

@@ -30,9 +30,7 @@ final class ConfigurationTest extends TestCase
     {
         $config = (new Processor())->processConfiguration(
             new Configuration(),
-            [
-                ['end_date_time_difference_in_days' => 30],
-            ],
+            [['end_date_time_difference_in_days' => 30]],
         );
 
         $this->assertSame(30, $config['end_date_time_difference_in_days']);
@@ -44,9 +42,7 @@ final class ConfigurationTest extends TestCase
 
         (new Processor())->processConfiguration(
             new Configuration(),
-            [
-                ['end_date_time_difference_in_days' => 0],
-            ],
+            [['end_date_time_difference_in_days' => 0]],
         );
     }
 }

@@ -45,6 +45,7 @@ final class IcsExportTest extends ContaoTestCase
 
         $this->dispatcher = new EventDispatcher();
         $this->export = new IcsExport($parser, $this->dispatcher);
+
         $this->createCalendar(1, ['title' => 'Club calendar']);
     }
 
@@ -137,6 +138,7 @@ final class IcsExportTest extends ContaoTestCase
     public function testExportRespectsConfiguredTimezone(): void
     {
         $GLOBALS['TL_CONFIG']['timeZone'] = 'America/New_York';
+
         $event = $this->createEvent([
             'addTime' => '1',
             'startTime' => $this->ts('2024-05-01 18:00'), // 12:00 in New York
@@ -182,6 +184,7 @@ final class IcsExportTest extends ContaoTestCase
     public function testCalendarPrefixIsPrependedToSummary(): void
     {
         $this->createCalendar(2, ['title' => 'With prefix', 'ical_prefix' => '[Club]']);
+
         $event = $this->createEvent(['pid' => 2, 'title' => 'Training']);
 
         $this->assertStringContainsString('SUMMARY:[Club] Training', $this->exportEvent($event));
@@ -391,6 +394,7 @@ final class IcsExportTest extends ContaoTestCase
         $event = $this->createWeeklyTimedEvent([], [
             ['exception' => $this->ts('2024-05-08 00:00'), 'exceptionTo' => $this->ts('2024-05-15 00:00'), 'action' => 'move', 'new_exception' => '+1 day', 'new_start' => '', 'new_end' => ''],
         ]);
+
         $event->allRecurrences = serialize([
             $this->ts('2024-05-08 18:00') => [],
             $this->ts('2024-05-15 18:00') => [],
@@ -417,6 +421,7 @@ final class IcsExportTest extends ContaoTestCase
     public function testExportEventsAcceptsModelsAndEventRows(): void
     {
         $first = $this->createEvent(['id' => 10, 'title' => 'First']);
+
         $this->createEvent(['id' => 11, 'title' => 'Second']);
 
         $ics = $this->export->exportEvents([$first, ['id' => 11]])->createCalendar();
@@ -461,6 +466,7 @@ final class IcsExportTest extends ContaoTestCase
                 $event->vevent->setSummary('Changed by '.$event->calendarEventModel->title);
             },
         );
+
         $event = $this->createEvent(['title' => 'Original']);
 
         $this->assertStringContainsString('SUMMARY:Changed by Original', $this->exportEvent($event));
@@ -486,10 +492,12 @@ final class IcsExportTest extends ContaoTestCase
                 $event->events = array_values(array_filter($event->events, static fn (CalendarEventsModel $model): bool => 'Keep' === $model->title));
             },
         );
+
         $keep = $this->createEvent(['id' => 10, 'title' => 'Keep']);
         $drop = $this->createEvent(['id' => 11, 'title' => 'Drop']);
 
         $events = [$keep, $drop];
+
         $method = new \ReflectionMethod($this->export, 'modifyEvents');
         $result = $method->invoke($this->export, $events, CalendarModel::findById(1), [CalendarModel::findById(1)], 0, 1);
 

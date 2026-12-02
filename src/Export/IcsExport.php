@@ -92,6 +92,7 @@ class IcsExport
 
         $ical = new Vcalendar();
         $ical->setMethod(IcalInterface::PUBLISH);
+
         // Titles are stored HTML-encoded by Contao
         $ical->setXprop(IcalInterface::X_WR_CALNAME, StringUtil::decodeEntities($title ?? $firstCalendar->title ?? ''));
         $ical->setXprop(IcalInterface::X_WR_CALDESC, StringUtil::decodeEntities($description ?? $firstCalendar->ical_description ?? ''));
@@ -171,12 +172,19 @@ class IcsExport
         } elseif (!empty($objCalendar->ical_prefix)) {
             $summary = $objCalendar->ical_prefix.' '.$summary;
         }
+
         $vevent->setSummary(html_entity_decode($summary, ENT_QUOTES, 'UTF-8'));
 
         if (!empty($objEvent->teaser)) {
-            $vevent->setDescription(html_entity_decode(strip_tags((string) preg_replace('/<br \\/>/', "\n",
-                $this->insertTagParser->replaceInline($objEvent->teaser))),
-                ENT_QUOTES, 'UTF-8'));
+            $vevent->setDescription(html_entity_decode(
+                strip_tags((string) preg_replace(
+                    '/<br \\/>/',
+                    "\n",
+                    $this->insertTagParser->replaceInline($objEvent->teaser),
+                )),
+                ENT_QUOTES,
+                'UTF-8',
+            ));
         }
 
         if (!empty($objEvent->location)) {
@@ -224,6 +232,7 @@ class IcsExport
         try {
             if (!$objEvent->addTime) {
                 $originalStart = $original->setTime(0, 0);
+
                 $newStartDate = $original->modify($move)->setTime(0, 0);
                 $newEndDate = $newStartDate->modify('+'.max(1, (int) $dtStart->diff($dtEnd)->days).' days');
             } else {
@@ -250,6 +259,7 @@ class IcsExport
         $moved->setRecurrenceid($originalStart, $params);
         $moved->setDtstart($newStartDate, $params);
         $moved->setDtend($newEndDate, $params);
+
         $this->applyDetails($moved, $objEvent, $objCalendar, $prefix);
 
         return $moved;
@@ -287,10 +297,12 @@ class IcsExport
 
         if (!$objEvent->addTime) {
             $tsStart = $startDate;
+
             $dtStart = new \DateTimeImmutable("@{$tsStart}");
             $dtStart = $dtStart->setTimezone($timezone)->setTime(0, 0);
             if (empty($endDate)) {
                 $tsEnd = $startDate + 24 * 60 * 60;
+
                 $dtEnd = new \DateTimeImmutable("@{$tsEnd}");
                 $dtEnd = $dtEnd->setTimezone($timezone)->setTime(0, 0);
             } else {
@@ -299,6 +311,7 @@ class IcsExport
                 $tsEnd = $startDate < (int) $objEvent->endTime
                     ? (int) $objEvent->endTime + 1
                     : $startDate + 24 * 60 * 60;
+
                 $dtEnd = new \DateTimeImmutable("@{$tsEnd}");
                 $dtEnd = $dtEnd->setTimezone($timezone);
             }
@@ -306,16 +319,20 @@ class IcsExport
             $valueType = IcalInterface::DATE;
         } else {
             $tsStart = (int) $objEvent->startTime;
+
             $dtStart = new \DateTimeImmutable("@{$tsStart}");
             $dtStart = $dtStart->setTimezone($timezone);
+
             $tsEnd = !empty($objEvent->endTime) && $tsStart < (int) $objEvent->endTime
                 ? (int) $objEvent->endTime
                 : $tsStart + 60 * 60;
+
             $dtEnd = new \DateTimeImmutable("@{$tsEnd}");
             $dtEnd = $dtEnd->setTimezone($timezone);
 
             $valueType = IcalInterface::DATE_TIME;
         }
+
         $vevent->setDtstart($dtStart, [IcalInterface::VALUE => $valueType]);
         $vevent->setDtend($dtEnd, [IcalInterface::VALUE => $valueType]);
 
@@ -403,7 +420,8 @@ class IcsExport
                     $tsEnd = (int) $skipInfo['exceptionTo'] + 24 * 60 * 60;
 
                     $affectedDates = array_filter(
-                        $arrDates, static fn (int $tsDate) => $tsDate >= $tsStart && $tsDate <= $tsEnd,
+                        $arrDates,
+                        static fn (int $tsDate) => $tsDate >= $tsStart && $tsDate <= $tsEnd,
                     );
                     if (!empty($affectedDates)) {
                         switch ($skipInfo['action']) {
@@ -421,6 +439,7 @@ class IcsExport
                                     },
                                     $affectedDates,
                                 );
+
                                 $hideDates = array_merge($hideDates, $exDates);
                                 break;
 
@@ -458,6 +477,7 @@ class IcsExport
                             if (!$objEvent->addTime) {
                                 $exDate = $exDate->setTime(0, 0);
                             }
+
                             $hideDates[] = $exDate;
                             break;
 

@@ -132,6 +132,7 @@ class RemoteIcsDownloader
             [$user, $password] = array_pad(explode(':', $credentials, 2), 2, null);
             $auth = rawurlencode($user).(null !== $password ? ':'.rawurlencode($password) : '').'@';
         }
+
         $portSuffix = !empty($port) && !str_contains($proxy, ':') ? ':'.$port : '';
 
         return $scheme.$auth.$proxy.$portSuffix;

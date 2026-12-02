@@ -48,6 +48,7 @@ class ContentIcalElement extends AbstractContentElementController
     protected function getResponse(Template $template, ContentModel $model, Request $request): Response
     {
         System::loadLanguageFile('tl_content');
+
         $arrAllCalendars = CalendarModel::findMultipleByIds(StringUtil::deserialize($model->ical_calendar, true));
         $ical = $this->getIcalFile($model, $this->accessChecker->filterCalendars($arrAllCalendars));
 

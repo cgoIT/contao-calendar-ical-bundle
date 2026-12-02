@@ -160,6 +160,7 @@ class CsvImport extends AbstractImport
                         if ($varValue instanceof \Closure) {
                             $varValue = $varValue();
                         }
+
                         $objEvent->{$field} = $varValue;
                     }
 
@@ -199,6 +200,7 @@ class CsvImport extends AbstractImport
 
                     if (empty($objEvent->startDate)) {
                         $today = getdate();
+
                         $objEvent->startDate = mktime(0, 0, 0, $today['mon'], $today['mday'], $today['year']);
                         $objEvent->startTime = $objEvent->startDate;
                     }

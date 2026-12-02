@@ -33,7 +33,7 @@ final class RemoteIcsDownloaderTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->logger = new class() extends AbstractLogger {
+        $this->logger = new class extends AbstractLogger {
             /**
              * @var list<string>
              */
@@ -136,6 +136,7 @@ final class RemoteIcsDownloaderTest extends TestCase
         $this->assertEqualsWithDelta(30.0, (float) $options['max_duration'], PHP_FLOAT_EPSILON);
 
         $this->expectException(\RuntimeException::class);
+
         $options['on_progress'](RemoteIcsDownloader::MAX_SIZE + 1, 0, []);
     }
 

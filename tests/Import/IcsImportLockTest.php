@@ -86,7 +86,6 @@ final class IcsImportLockTest extends ContaoTestCase
     public function testImportsNewSourceWithoutLastSync(): void
     {
         $import = $this->import();
-
         $import->importIcsForCalendar($this->calendar(['ical_last_sync' => null]));
 
         $this->assertSame(1, $import->imports);
@@ -95,8 +94,8 @@ final class IcsImportLockTest extends ContaoTestCase
     public function testForceIgnoresCacheTime(): void
     {
         $calendar = $this->calendar(['ical_last_sync' => time() - 60, 'ical_cache' => 3600]);
-        $import = $this->import();
 
+        $import = $this->import();
         $import->importIcsForCalendar($calendar, true);
 
         $this->assertSame(1, $import->imports);
@@ -128,8 +127,8 @@ final class IcsImportLockTest extends ContaoTestCase
     public function testStaleLockIsTakenOver(): void
     {
         $calendar = $this->calendar(['ical_importing' => '1', 'tstamp' => time() - 3600]);
-        $import = $this->import();
 
+        $import = $this->import();
         $import->importIcsForCalendar($calendar, true);
 
         $this->assertSame(1, $import->imports);
@@ -152,8 +151,8 @@ final class IcsImportLockTest extends ContaoTestCase
     {
         $lastSync = time() - 7200;
         $calendar = $this->calendar(['ical_last_sync' => $lastSync, 'ical_cache' => 3600]);
-        $import = $this->import(content: null);
 
+        $import = $this->import(content: null);
         $import->importIcsForCalendar($calendar);
 
         $this->assertSame(0, $import->imports);
@@ -168,7 +167,6 @@ final class IcsImportLockTest extends ContaoTestCase
 
         // An editor changes the title while the import is running
         $import->beforeImport = fn () => $this->db->executeStatement("UPDATE tl_calendar SET title = 'Changed by editor' WHERE id = 1");
-
         $import->importIcsForCalendar($calendar);
 
         $this->assertSame('Changed by editor', $this->row()['title']);
@@ -186,11 +184,13 @@ final class IcsImportLockTest extends ContaoTestCase
     public function testEventsAreImportedInOneTransaction(): void
     {
         $this->calendar();
+
         $import = $this->import();
         $now = new Date(time(), 'Y-m-d');
 
         try {
             $import->importFromIcsFileUsingRealTransaction(new Vcalendar(), $this->calendar(), $now, $now, true);
+
             $this->fail('The error must not be swallowed');
         } catch (\RuntimeException) {
         }
@@ -264,7 +264,9 @@ final class IcsImportLockTest extends ContaoTestCase
         $reflection->getProperty('downloader')->setValue($import, $downloader);
         $reflection->getProperty('defaultEndTimeDifference')->setValue($import, 365);
         $reflection->getProperty('db')->setValue($import, $this->db);
+
         $import->connection = $this->db;
+
         $reflection->getProperty('logger')->setValue($import, new NullLogger());
         $reflection->getProperty('contaoFramework')->setValue($import, $this->createStub(ContaoFramework::class));
 

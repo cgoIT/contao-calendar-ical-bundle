@@ -93,9 +93,11 @@ class IcsImport extends AbstractImport
             $startDate = !empty((string) $objCalendar->ical_source_start) ?
                 new Date($objCalendar->ical_source_start, Config::get('dateFormat')) :
                 new Date(time(), Config::get('dateFormat'));
+
             $endDate = !empty((string) $objCalendar->ical_source_end) ?
                 new Date($objCalendar->ical_source_end, Config::get('dateFormat')) :
                 new Date(time() + $this->defaultEndTimeDifference * 24 * 3600, Config::get('dateFormat'));
+
             $tz = [$objCalendar->ical_timezone, $objCalendar->ical_timezone];
 
             // Without a successful import the next run retries, it does not wait for the cache time
@@ -123,6 +125,7 @@ class IcsImport extends AbstractImport
 
         try {
             $this->importEvents($cal, $objCalendar, $startDate, $endDate, $tz, $filterEventTitle, $patternEventTitle, $replacementEventTitle, $deleteCalendar, $timeshift);
+
             $this->db->commit();
         } catch (\Throwable $e) {
             $this->db->rollBack();
@@ -145,6 +148,7 @@ class IcsImport extends AbstractImport
             // Date values and floating times carry no time zone; iCalcreator returns them as UTC.
             // They have to be read as wall-clock time of the calendar.
             $timezone = $tz;
+
             $date = new \DateTime(
                 $pc->getValue()->format(DateTimeFactory::$YmdHis),
                 DateTimeZoneFactory::factory($tz),
@@ -152,12 +156,14 @@ class IcsImport extends AbstractImport
         } else {
             if ($pc->getValue()->getTimezone()) {
                 $timezone = $pc->getValue()->getTimezone()->getName();
+
                 $date = new \DateTime(
                     $pc->getValue()->format(DateTimeFactory::$YmdHis),
                     $pc->getValue()->getTimezone(),
                 );
             } else {
                 $timezone = $tz;
+
                 $date = new \DateTime(
                     $pc->getValue()->format(DateTimeFactory::$YmdHis),
                     DateTimeZoneFactory::factory($tz),
@@ -250,6 +256,7 @@ class IcsImport extends AbstractImport
     protected function importEvents(Vcalendar $cal, CalendarModel $objCalendar, Date $startDate, Date $endDate, array|bool $tz, string|null $filterEventTitle, string|null $patternEventTitle, string|null $replacementEventTitle, bool $deleteCalendar = false, int $timeshift = 0): void
     {
         $this->contaoFramework->initialize();
+
         System::loadLanguageFile('default');
         Controller::loadDataContainer('tl_calendar_events');
 
@@ -280,17 +287,26 @@ class IcsImport extends AbstractImport
             if (empty($event->ical_uuid)) {
                 $event->ical_uuid = uniqid('', true);
             }
+
             $eventsDictionary[$event->ical_uuid] = $event;
         }
 
-        $eventArray = $cal->selectComponents((int) date('Y', (int) $startDate->tstamp), (int) date('m', (int) $startDate->tstamp),
-            (int) date('d', (int) $startDate->tstamp), (int) date('Y', (int) $endDate->tstamp), (int) date('m', (int) $endDate->tstamp),
-            (int) date('d', (int) $endDate->tstamp), IcalInterface::VEVENT, true);
+        $eventArray = $cal->selectComponents(
+            (int) date('Y', (int) $startDate->tstamp),
+            (int) date('m', (int) $startDate->tstamp),
+            (int) date('d', (int) $startDate->tstamp),
+            (int) date('Y', (int) $endDate->tstamp),
+            (int) date('m', (int) $endDate->tstamp),
+            (int) date('d', (int) $endDate->tstamp),
+            IcalInterface::VEVENT,
+            true,
+        );
 
         // Events that change a single recurrence of another event (RECURRENCE-ID) are not part of the selection
         $supportsExceptions = \in_array('useExceptions', $fieldNames, true)
             && \in_array('repeatExceptions', $fieldNames, true)
             && \in_array('exceptionList', $fieldNames, true);
+
         $components = $this->collectComponents($cal, \is_array($eventArray) ? $eventArray : [], $startDate, $endDate, $tz[1], $supportsExceptions);
         $publish = $this->publishImportedEvents($objCalendar);
 
@@ -316,6 +332,7 @@ class IcsImport extends AbstractImport
             }
 
             $isNew = null === $objEvent->id;
+
             $objEvent->tstamp = time();
             $objEvent->pid = $objCalendar->id;
 
@@ -324,6 +341,7 @@ class IcsImport extends AbstractImport
                 if ($varValue instanceof \Closure) {
                     $varValue = $varValue();
                 }
+
                 $objEvent->{$field} = $varValue;
             }
 
@@ -338,14 +356,15 @@ class IcsImport extends AbstractImport
 
             /** @var Pc|bool|null $dtstart */
             $dtstart = $vevent->getDtstart(true);
+
             /** @var Pc|bool|null $dtend */
             $dtend = $vevent->getDtend(true);
-
             $rrule = $vevent->getRrule();
             $summary = $vevent->getSummary() ?: '---';
             if (!empty($filterEventTitle) && !str_contains(mb_strtolower($summary), mb_strtolower($filterEventTitle))) {
                 continue;
             }
+
             $description = $vevent->getDescription() ?: '';
             $location = trim($vevent->getLocation() ?: '');
 
@@ -353,10 +372,12 @@ class IcsImport extends AbstractImport
 
             // set values from vevent
             $objEvent->title = $this->encodeImportedText(!empty($title) ? $title : $summary);
+
             $cleanedup = $this->encodeImportedText(\strlen($description) ? $description : $summary);
             $cleanedup = preg_replace('/[\\r](\\\\)n(\\t){0,1}/ims', '', $cleanedup);
             $cleanedup = preg_replace('/[\\r\\n]/ims', '', (string) $cleanedup);
             $cleanedup = str_replace('\\n', '<br />', (string) $cleanedup);
+
             $eventcontent = [];
 
             if (\strlen($cleanedup)) {
@@ -409,6 +430,7 @@ class IcsImport extends AbstractImport
             $objEvent->addTime = false;
             $objEvent->endDate = null;
             $objEvent->endTime = null;
+
             $timezone = $tz[1];
 
             if (!empty($dtstart)) {
@@ -419,6 +441,7 @@ class IcsImport extends AbstractImport
                 } else {
                     $objEvent->addTime = false;
                 }
+
                 $objEvent->startDate = $sDate->getTimestamp();
                 $objEvent->startTime = $sDate->getTimestamp();
             }
@@ -449,6 +472,7 @@ class IcsImport extends AbstractImport
                     $rruleByDay = $rrule['BYDAY'][0];
 
                     $repeatEachExt = [];
+
                     $repeatEachExt['value'] = match ($rruleByDay[0]) {
                         1 => 'first',
                         2 => 'second',
@@ -476,6 +500,7 @@ class IcsImport extends AbstractImport
                     if (\in_array('recurringExt', $fieldNames, true)) {
                         $objEvent->recurringExt = false;
                     }
+
                     $repeatEach = [];
 
                     switch ($rrule['FREQ']) {
@@ -499,9 +524,11 @@ class IcsImport extends AbstractImport
                         && \in_array('repeatWeekday', $fieldNames, true)
                     ) {
                         $weekdays = ['MO' => 1, 'TU' => 2, 'WE' => 3, 'TH' => 4, 'FR' => 5, 'SA' => 6, 'SU' => 0];
+
                         $mapWeekdays = static fn (array $value): int|null => \array_key_exists('DAY', $value)
                             ? $weekdays[$value['DAY']] ?? null
                             : null;
+
                         $objEvent->repeatWeekday = serialize(array_map($mapWeekdays, $rrule['BYDAY']));
                     }
 
@@ -510,6 +537,7 @@ class IcsImport extends AbstractImport
                     } else {
                         $repeatEach['value'] = $rrule['INTERVAL'] ?? 1;
                     }
+
                     $objEvent->repeatEach = serialize($repeatEach);
                     $repeatEndEach = $repeatEach;
                     $repeatEndExtended = false;
@@ -520,6 +548,7 @@ class IcsImport extends AbstractImport
 
                 $this->applyRecurrenceEnd($objEvent, $rrule, $repeatEndEach, $timezone, $timeshift, $repeatEndExtended, $untilIsLocal);
             }
+
             $this->handleRecurringExceptions($objEvent, $fieldNames, $vevent, $timezone, $timeshift, $overrides);
 
             if ('' === $objEvent->singleSRC) {
@@ -875,6 +904,7 @@ class IcsImport extends AbstractImport
 
                 return $next;
             }
+
             $repeatEnd = min(4294967295, PHP_INT_MAX);
             $i = 0;
 
@@ -1022,6 +1052,7 @@ class IcsImport extends AbstractImport
                 }
 
                 $timestamp = $exDate->getTimestamp() + $timeshift * 3600;
+
                 $exDates[$timestamp] = [
                     'exception' => $timestamp,
                     'action' => 'hide',
@@ -1042,7 +1073,9 @@ class IcsImport extends AbstractImport
         }
 
         $objEvent->useExceptions = true;
+
         ksort($exDates);
+
         $objEvent->exceptionList = $exDates;
         $objEvent->repeatExceptions = array_values($exDates);
     }
@@ -1076,6 +1109,7 @@ class IcsImport extends AbstractImport
         $shift = $timeshift * 3600;
         $dtend = $override->getDtend(true);
         $duration = max(0, (int) $objEvent->endTime - (int) $objEvent->startTime);
+
         $end = $dtend instanceof Pc
             ? \DateTimeImmutable::createFromInterface($this->getDateFromPc($dtend, $timezone)[0])->setTimezone($zone)
             : $start->modify('+'.$duration.' seconds');
@@ -1131,7 +1165,6 @@ class IcsImport extends AbstractImport
             }
 
             $until = $this->extendDateOnlyUntil($until, $timezone, $eventStartTime);
-
             $timestamp = $until->getTimestamp();
             if (0 !== $timeshift) {
                 $timestamp += $timeshift * 3600;
