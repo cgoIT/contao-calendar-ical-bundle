@@ -47,7 +47,7 @@ class ExportController
             $arrCalendars[] = $objCalendar;
             $this->removeSubscriptions($objCalendar);
         } else {
-            $arrCalendars = CalendarModel::findAll();
+            $arrCalendars = $this->findAllCalendars();
             $this->removeSubscriptions();
         }
 

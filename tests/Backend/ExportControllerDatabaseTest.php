@@ -98,6 +98,20 @@ final class ExportControllerDatabaseTest extends DatabaseTestCase
         $this->assertSame([], $this->files(), 'the old file is removed');
     }
 
+    public function testRegeneratingWithoutAnyCalendarIsNoError(): void
+    {
+        $this->db->executeStatement('DELETE FROM tl_calendar_events');
+        $this->db->executeStatement('DELETE FROM tl_calendar');
+
+        $filesystem = new Filesystem();
+        $filesystem->dumpFile($this->shareDir.'/calendar1.ics', 'old');
+        $filesystem->dumpFile($this->shareDir.'/other.ics', 'foreign');
+
+        $this->controller()->generateSubscriptions();
+
+        $this->assertSame(['other.ics'], $this->files(), 'orphaned files are removed, foreign files are kept');
+    }
+
     private function controller(): ExportController
     {
         $parser = $this->createStub(InsertTagParser::class);
