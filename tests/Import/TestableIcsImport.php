@@ -46,6 +46,7 @@ final class TestableIcsImport extends IcsImport
     public function importFromIcsFileUsingRealTransaction(Vcalendar $cal, CalendarModel $calendar, Date $start, Date $end, bool $fail): void
     {
         $this->failAfterWrite = $fail;
+
         parent::importFromIcsFile($cal, $calendar, $start, $end, true, null, null, null);
     }
 

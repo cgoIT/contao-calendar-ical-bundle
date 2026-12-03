@@ -61,6 +61,7 @@ final class ExportAccessCheckerTest extends ContaoTestCase
     public function testUnpublishedContentElementIsNotVisible(): void
     {
         $this->bootContao();
+
         $checker = $this->checker();
 
         $this->assertFalse($checker->isElementVisible($this->content(['invisible' => true])));
@@ -72,6 +73,7 @@ final class ExportAccessCheckerTest extends ContaoTestCase
     public function testGuestsOnlyElementIsHiddenFromMembers(): void
     {
         $this->bootContao();
+
         $module = $this->module(['guests' => true]);
 
         $this->assertTrue($this->checker(isMember: false)->isElementVisible($module));
@@ -81,6 +83,7 @@ final class ExportAccessCheckerTest extends ContaoTestCase
     public function testProtectedModuleRequiresGroupMembership(): void
     {
         $this->bootContao();
+
         $module = $this->module(['protected' => true, 'groups' => serialize(['2'])]);
 
         $this->assertFalse($this->checker(memberInGroups: false)->isElementVisible($module));
@@ -90,6 +93,7 @@ final class ExportAccessCheckerTest extends ContaoTestCase
     public function testElementInUnpublishedOrProtectedArticleIsNotVisible(): void
     {
         $this->bootContao();
+
         $page = $this->page(1, ['published' => true]);
 
         $cases = [
@@ -142,6 +146,7 @@ final class ExportAccessCheckerTest extends ContaoTestCase
     {
         $this->bootContao();
         $this->article(10, ['pid' => 1, 'published' => true, 'protected' => true, 'groups' => serialize(['3'])]);
+
         $page = $this->page(1, ['published' => true, 'protected' => true, 'groups' => serialize(['3'])]);
 
         $this->assertTrue($this->checker(memberInGroups: true, pages: [1 => $page])->isElementVisible($this->content(['ptable' => 'tl_article', 'pid' => 10])));
@@ -151,6 +156,7 @@ final class ExportAccessCheckerTest extends ContaoTestCase
     {
         $this->bootContao();
         $this->article(10, ['pid' => 1, 'published' => true]);
+
         $checker = $this->checker(pages: [1 => $this->page(1, ['published' => true])]);
 
         $this->contentRecord(20, ['ptable' => 'tl_article', 'pid' => 10, 'invisible' => true]);

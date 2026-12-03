@@ -23,7 +23,8 @@ class ResponseUtil
     {
         $icalResponse = new Response($fileContent);
         $icalResponse->headers->set('Content-Type', $contentType);
-        $icalResponse->headers->set('Content-Disposition',
+        $icalResponse->headers->set(
+            'Content-Disposition',
             HeaderUtils::makeDisposition($contentDisposition, $fileName, $this->getFilenameFallback($fileName)),
         );
 

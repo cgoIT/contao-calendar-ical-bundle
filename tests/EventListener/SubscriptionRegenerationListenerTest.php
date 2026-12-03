@@ -35,6 +35,7 @@ final class SubscriptionRegenerationListenerTest extends ContaoTestCase
         parent::setUp();
 
         $this->bootContao();
+
         $this->export = $this->createMock(ExportController::class);
         $this->listener = new SubscriptionRegenerationListener($this->export, new NullLogger());
     }
@@ -55,6 +56,7 @@ final class SubscriptionRegenerationListenerTest extends ContaoTestCase
         $second = $this->calendar(2);
 
         $rebuilt = [];
+
         $this->export
             ->expects($this->exactly(2))
             ->method('generateSubscriptions')
@@ -79,12 +81,14 @@ final class SubscriptionRegenerationListenerTest extends ContaoTestCase
     public function testRebuildsOnlyOnceForTheNextRequest(): void
     {
         $this->calendar(1);
+
         $this->export
             ->expects($this->once())
             ->method('generateSubscriptions')
         ;
 
         $this->listener->schedule(1);
+
         $this->terminate();
         $this->terminate();
     }
@@ -92,6 +96,7 @@ final class SubscriptionRegenerationListenerTest extends ContaoTestCase
     public function testRebuildsAllCalendarsAtOnce(): void
     {
         $this->calendar(1);
+
         $this->export
             ->expects($this->once())
             ->method('generateSubscriptions')
@@ -107,12 +112,14 @@ final class SubscriptionRegenerationListenerTest extends ContaoTestCase
     public function testErrorDoesNotBreakTheResponse(): void
     {
         $this->calendar(1);
+
         $this->export
             ->method('generateSubscriptions')
             ->willThrowException(new \RuntimeException('disk full'))
         ;
 
         $this->listener->schedule(1);
+
         $this->terminate();
 
         $this->addToAssertionCount(1);
@@ -125,7 +132,7 @@ final class SubscriptionRegenerationListenerTest extends ContaoTestCase
 
     private function calendar(int $id): CalendarModel
     {
-        $calendar = new class() extends CalendarModel {
+        $calendar = new class extends CalendarModel {
             public int $refreshed = 0;
 
             public function refresh(): static
@@ -135,7 +142,9 @@ final class SubscriptionRegenerationListenerTest extends ContaoTestCase
                 return $this;
             }
         };
+
         $calendar->id = $id;
+
         Registry::getInstance()->register($calendar);
 
         return $calendar;

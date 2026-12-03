@@ -79,6 +79,7 @@ class AbstractImport
                 if (isset($contentDictionary[$key])) {
                     $key = uniqid('', true);
                 }
+
                 $contentDictionary[$key] = $content;
             }
         }
@@ -87,11 +88,14 @@ class AbstractImport
             // Each text gets its own element; a reused model would overwrite the previous text
             $cm = $contentDictionary[$step] ?? new ContentModel();
             unset($contentDictionary[$step]);
+
             $cm->tstamp = time();
             $cm->pid = $objEvent->id;
             $cm->ptable = 'tl_calendar_events';
             $cm->sorting = $step;
+
             $step *= 2;
+
             $cm->type = 'text';
             $cm->text = $content;
             $cm->save();

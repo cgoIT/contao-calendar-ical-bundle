@@ -46,6 +46,7 @@ class CsvReader implements \Iterator
 
         $this->fileHandle = $handle;
         $this->filename = $filename;
+
         $this->start();
     }
 
@@ -60,6 +61,7 @@ class CsvReader implements \Iterator
     {
         if (null !== $this->fileHandle) {
             fclose($this->fileHandle);
+
             $this->fileHandle = null;
         }
     }

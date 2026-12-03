@@ -49,6 +49,7 @@ abstract class DatabaseTestCase extends ContaoTestCase
         parent::setUp();
 
         $this->previousTimezone = date_default_timezone_get();
+
         date_default_timezone_set('Europe/Berlin');
 
         $this->db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
@@ -70,6 +71,7 @@ abstract class DatabaseTestCase extends ContaoTestCase
             $method = method_exists($native, 'createFunction') ? 'createFunction' : 'sqliteCreateFunction';
             \call_user_func([$native, $method], 'FIND_IN_SET', $findInSet, 2);
         }
+
         $container->set('monolog.logger.contao.general', new NullLogger());
 
         // Only newer versions of Contao expand the virtual fields of a model
@@ -79,11 +81,11 @@ abstract class DatabaseTestCase extends ContaoTestCase
                 ->method('expandFields')
                 ->willReturnArgument(0)
             ;
-
             $virtualFields
                 ->method('combineFields')
                 ->willReturnArgument(0)
             ;
+
             $container->set('contao.data_container.virtual_fields_handler', $virtualFields);
         }
 
@@ -93,11 +95,13 @@ abstract class DatabaseTestCase extends ContaoTestCase
             ->method('isPreviewMode')
             ->willReturn(false)
         ;
+
         $container->set('contao.security.token_checker', $tokenChecker);
 
         $cacheDir = $container->getParameter('kernel.cache_dir');
         $fields = ['pid', 'tstamp', 'title', 'alias', 'author', 'addTime', 'startTime', 'endTime', 'startDate', 'endDate', 'source', 'teaser', 'start', 'stop', 'recurring', 'repeatEach', 'repeatEnd', 'recurrences', 'singleSRC', 'published', 'ical_uuid'];
         $dca = "<?php\n\$GLOBALS['TL_DCA']['tl_calendar_events']['fields'] = ".var_export(array_fill_keys($fields, []), true).";\n";
+
         // Like in the DCA of the calendar bundle: the times default to the time of the request
         $dca .= "\$GLOBALS['TL_DCA']['tl_calendar_events']['fields']['startTime']['default'] = time();\n\$GLOBALS['TL_DCA']['tl_calendar_events']['fields']['endTime']['default'] = time();\n";
         (new Filesystem())->dumpFile($cacheDir.'/contao/dca/tl_calendar_events.php', $dca);
@@ -113,6 +117,7 @@ abstract class DatabaseTestCase extends ContaoTestCase
 
         // The language files are not available here, the importer only needs the label of the location
         $GLOBALS['TL_LANGUAGE'] = 'en';
+
         $GLOBALS['TL_LANG']['MSC']['location'] = 'Location';
         $GLOBALS['TL_LANG']['tl_calendar_events']['untitled'] = 'Untitled';
         (new \ReflectionProperty(System::class, 'arrLanguageFiles'))->setValue(null, ['default' => ['en' => true]]);

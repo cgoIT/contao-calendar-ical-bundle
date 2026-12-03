@@ -34,6 +34,7 @@ final class IcsFileImporterTest extends ContaoTestCase
         parent::setUp();
 
         $this->bootContao();
+
         $this->projectDir = $this->getTempDir();
         (new Filesystem())->mkdir($this->projectDir.'/system/tmp');
     }
@@ -99,8 +100,8 @@ final class IcsFileImporterTest extends ContaoTestCase
     public function testDeletesTheUploadedFileAfterTheImport(): void
     {
         $this->write('system/tmp/club.ics', self::ICS);
-        $importer = $this->importer($this->createStub(IcsImport::class));
 
+        $importer = $this->importer($this->createStub(IcsImport::class));
         $importer->import('system/tmp/club.ics', $this->calendarWithTimezone(null), $this->calendar(), new Date(20260101, 'Ymd'), new Date(20261231, 'Ymd'), null, false, false, 0, null);
 
         $this->assertFileDoesNotExist($this->projectDir.'/system/tmp/club.ics');
@@ -109,6 +110,7 @@ final class IcsFileImporterTest extends ContaoTestCase
     public function testDeletesTheUploadedFileIfTheImportFails(): void
     {
         $this->write('system/tmp/club.ics', self::ICS);
+
         $icsImport = $this->createStub(IcsImport::class);
         $icsImport
             ->method('importFromIcsFile')
@@ -139,6 +141,7 @@ final class IcsFileImporterTest extends ContaoTestCase
     private function importedTimezone(Vcalendar $cal, string|null $timezone, bool $useSystemTimezone): array|false
     {
         $this->write('system/tmp/club.ics', self::ICS);
+
         $received = null;
 
         $icsImport = $this->createMock(IcsImport::class);

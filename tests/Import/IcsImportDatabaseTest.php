@@ -53,6 +53,7 @@ final class IcsImportDatabaseTest extends DatabaseTestCase
 
         $this->assertEmpty($event['addTime']);
         $this->assertSame(mktime(0, 0, 0, 5, 1, 2024), (int) $event['startDate']);
+
         // The last day is the day before DTEND
         $this->assertSame(mktime(0, 0, 0, 5, 2, 2024), (int) $event['endDate']);
     }
@@ -157,6 +158,7 @@ final class IcsImportDatabaseTest extends DatabaseTestCase
 
         $dispatcher = new EventDispatcher();
         $failing = false;
+
         $dispatcher->addListener(
             AfterImportItemEvent::class,
             static function () use (&$failing): void {
@@ -165,6 +167,7 @@ final class IcsImportDatabaseTest extends DatabaseTestCase
                 throw new \RuntimeException('boom');
             },
         );
+
         $import = $this->createImport($dispatcher);
 
         try {

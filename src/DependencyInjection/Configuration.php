@@ -20,7 +20,6 @@ class Configuration implements ConfigurationInterface
     public function getConfigTreeBuilder(): TreeBuilder
     {
         $treeBuilder = new TreeBuilder('cgoit_contao_calendar_ical');
-
         $treeBuilder->getRootNode()
             ->children()
             ->integerNode('end_date_time_difference_in_days')

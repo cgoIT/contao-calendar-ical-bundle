@@ -41,6 +41,7 @@ final class PluginTest extends TestCase
     public function testLoadsTheRoutesOfTheControllers(): void
     {
         $locator = new FileLocator(__DIR__.'/../../config');
+
         $resolver = new LoaderResolver();
         $resolver->addLoader(new YamlFileLoader($locator));
         $resolver->addLoader(new AttributeDirectoryLoader($locator, $this->createAttributeClassLoader()));
@@ -57,7 +58,7 @@ final class PluginTest extends TestCase
 
     private function createAttributeClassLoader(): AttributeClassLoader
     {
-        return new class() extends AttributeClassLoader {
+        return new class extends AttributeClassLoader {
             /**
              * @param \ReflectionClass<object> $class
              */

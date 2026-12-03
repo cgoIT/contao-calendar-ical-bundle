@@ -34,6 +34,7 @@ final class ExportControllerDatabaseTest extends DatabaseTestCase
         parent::setUp();
 
         $this->shareDir = $this->getTempDir().'/web/share';
+
         $this->db->executeStatement("UPDATE tl_calendar SET title = 'Verein &amp; Freunde', make_ical = '1', ical_alias = 'verein', ical_description = 'Termine &amp; mehr' WHERE id = 1");
         $this->db->executeStatement("INSERT INTO tl_calendar (id, title, make_ical) VALUES (2, 'Ohne Alias', '1')");
         $this->db->executeStatement("INSERT INTO tl_calendar (id, title, make_ical, protected) VALUES (3, 'Geschuetzt', '1', '1')");

@@ -57,6 +57,7 @@ final class ServicesTest extends TestCase
 
         $this->assertTrue($container->getDefinition(Automator::class)->isPublic());
         $this->assertTrue($container->getDefinition(EventlistIcsExportController::class)->isPublic());
+
         // Excluded classes are only registered for better error messages and removed when the container is compiled
         $this->assertTrue($container->getDefinition(EventlistModule::class)->hasTag('container.excluded'));
     }
@@ -69,9 +70,19 @@ final class ServicesTest extends TestCase
         $container->setParameter('calendar_ical.end_date_time_difference_in_days', 365);
 
         $external = [
-            RequestStack::class, Connection::class, ContaoFramework::class, InsertTagParser::class, Slug::class,
-            ContaoCsrfTokenManager::class, LoggerInterface::class, EventDispatcherInterface::class,
-            ParameterBagInterface::class, HttpClientInterface::class, UrlGeneratorInterface::class, ScopeMatcher::class, Security::class,
+            RequestStack::class,
+            Connection::class,
+            ContaoFramework::class,
+            InsertTagParser::class,
+            Slug::class,
+            ContaoCsrfTokenManager::class,
+            LoggerInterface::class,
+            EventDispatcherInterface::class,
+            ParameterBagInterface::class,
+            HttpClientInterface::class,
+            UrlGeneratorInterface::class,
+            ScopeMatcher::class,
+            Security::class,
         ];
 
         foreach ($external as $id) {

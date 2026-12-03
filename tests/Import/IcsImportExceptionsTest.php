@@ -46,6 +46,7 @@ final class IcsImportExceptionsTest extends ContaoTestCase
         $this->bootContao();
 
         $this->previousTimezone = date_default_timezone_get();
+
         date_default_timezone_set('Europe/Berlin');
 
         $this->import = (new \ReflectionClass(IcsImport::class))->newInstanceWithoutConstructor();
@@ -270,8 +271,22 @@ final class IcsImportExceptionsTest extends ContaoTestCase
     {
         $cal = new Vcalendar();
         $cal->parse($this->ics([
-            'BEGIN:VEVENT', 'UID:series', 'DTSTAMP:20240101T000000Z', 'DTSTART;TZID=Europe/Berlin:20240501T180000', 'DTEND;TZID=Europe/Berlin:20240501T190000', 'RRULE:FREQ=WEEKLY;COUNT=4', 'SUMMARY:Series', 'END:VEVENT',
-            'BEGIN:VEVENT', 'UID:series', 'DTSTAMP:20240101T000000Z', 'RECURRENCE-ID;TZID=Europe/Berlin:20240508T180000', 'DTSTART;TZID=Europe/Berlin:20240509T180000', 'DTEND;TZID=Europe/Berlin:20240509T190000', 'SUMMARY:Moved', 'END:VEVENT',
+            'BEGIN:VEVENT',
+            'UID:series',
+            'DTSTAMP:20240101T000000Z',
+            'DTSTART;TZID=Europe/Berlin:20240501T180000',
+            'DTEND;TZID=Europe/Berlin:20240501T190000',
+            'RRULE:FREQ=WEEKLY;COUNT=4',
+            'SUMMARY:Series',
+            'END:VEVENT',
+            'BEGIN:VEVENT',
+            'UID:series',
+            'DTSTAMP:20240101T000000Z',
+            'RECURRENCE-ID;TZID=Europe/Berlin:20240508T180000',
+            'DTSTART;TZID=Europe/Berlin:20240509T180000',
+            'DTEND;TZID=Europe/Berlin:20240509T190000',
+            'SUMMARY:Moved',
+            'END:VEVENT',
         ]));
 
         return $cal;

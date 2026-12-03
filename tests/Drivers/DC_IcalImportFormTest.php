@@ -51,7 +51,9 @@ final class DC_IcalImportFormTest extends DatabaseTestCase
             ->method('isBackendRequest')
             ->willReturn(true)
         ;
+
         System::getContainer()->set('contao.routing.scope_matcher', $scopeMatcher);
+
         $GLOBALS['BE_FFL'] = ['text' => TextField::class, 'checkbox' => CheckBox::class, 'select' => SelectMenu::class];
 
         // The texts of the widgets
@@ -70,7 +72,9 @@ final class DC_IcalImportFormTest extends DatabaseTestCase
             ->method('replaceInline')
             ->willReturnArgument(0)
         ;
+
         $container->set('contao.insert_tag.parser', $insertTags);
+
         TemplateLoader::addFiles(['be_widget' => 'vendor/contao/core-bundle/contao/templates/backend', 'be_widget_chk' => 'vendor/contao/core-bundle/contao/templates/backend']);
 
         // By default the form is requested, not submitted
@@ -82,6 +86,7 @@ final class DC_IcalImportFormTest extends DatabaseTestCase
             ->method('isGranted')
             ->willReturn(false)
         ;
+
         System::getContainer()->set('security.helper', $security);
     }
 
@@ -123,6 +128,7 @@ final class DC_IcalImportFormTest extends DatabaseTestCase
     public function testCollectsTheValidValuesOfASubmittedForm(): void
     {
         $this->submit(['timeshift' => '3', 'filterEventTitle' => 'Training', 'deleteCalendar' => '1']);
+
         $driver = $this->driver('upload');
 
         foreach (['timeshift', 'filterEventTitle', 'deleteCalendar'] as $field) {
@@ -138,8 +144,8 @@ final class DC_IcalImportFormTest extends DatabaseTestCase
     public function testRejectsInvalidInput(): void
     {
         $this->submit(['timeshift' => 'abc', 'startDate' => '']);
-        $driver = $this->driver('upload');
 
+        $driver = $this->driver('upload');
         $html = $driver->renderField('timeshift').$driver->renderField('startDate');
 
         $this->assertTrue($driver->isSubmitted());
@@ -152,8 +158,8 @@ final class DC_IcalImportFormTest extends DatabaseTestCase
     public function testValidatesTheDates(): void
     {
         $this->submit(['startDate' => '2024-05-01', 'endDate' => '2024-02-31']);
-        $driver = $this->driver('upload');
 
+        $driver = $this->driver('upload');
         $driver->renderField('startDate');
         $driver->renderField('endDate');
 
@@ -164,7 +170,6 @@ final class DC_IcalImportFormTest extends DatabaseTestCase
     public function testDoesNotValidateIfTheFormWasNotSubmitted(): void
     {
         $driver = $this->driver('upload', ['timeshift' => '2']);
-
         $html = $driver->renderField('timeshift');
 
         $this->assertFalse($driver->isSubmitted());
@@ -183,10 +188,12 @@ final class DC_IcalImportFormTest extends DatabaseTestCase
     public function testRendersAndValidatesTheMappingOfACsvFile(): void
     {
         $this->submit(['mapping_0' => 'title', 'mapping_1' => 'nonsense']);
-        $driver = $this->driver('csv');
 
+        $driver = $this->driver('csv');
         $driver->defineMappingFields(['Titel', 'Datum'], ['title' => 'Titel', 'startDate' => 'Beginn']);
+
         $this->assertStringContainsString('<option value="title"', $driver->renderField('mapping_0'));
+
         $driver->renderField('mapping_1');
 
         $this->assertSame(['mapping_0' => 'title'], $driver->getValues());
@@ -258,10 +265,13 @@ final class DC_IcalImportFormTest extends DatabaseTestCase
     private function push(Request $request): void
     {
         $session = new Session(new MockArraySessionStorage());
+
         $bag = new ArrayAttributeBag('_contao_be_attributes');
         $bag->setName('contao_backend');
+
         $session->registerBag($bag);
         $request->setSession($session);
+
         $this->requestStack()->push($request);
     }
 

@@ -74,6 +74,7 @@ final class ImportBackendControllerTest extends ContaoTestCase
 
         $request = new Request();
         $request->setSession($this->session);
+
         $container->get('request_stack')->push($request);
 
         $matcher = $this->createStub(ScopeMatcher::class);
@@ -81,9 +82,11 @@ final class ImportBackendControllerTest extends ContaoTestCase
             ->method('isBackendRequest')
             ->willReturn(true)
         ;
+
         $container->set('contao.routing.scope_matcher', $matcher);
 
         $GLOBALS['TL_CONFIG']['dateFormat'] = 'Y-m-d';
+
         $GLOBALS['TL_LANG']['ERR'] = ['all_fields' => 'all fields', 'filetype' => 'type %s', 'only_one_file' => 'one file', 'ics_parse_error' => 'ics error', 'csv_parse_error' => 'csv error', 'csv_records_skipped' => '%d skipped (%s)', 'csv_no_mapping' => 'no mapping', 'import_failed' => 'import_failed_text'];
         $GLOBALS['TL_LANG']['tl_calendar_events'] = ['import_done' => 'done', 'dateFormat' => 'd.m.Y', 'timeFormat' => 'H:i', 'proceed' => ['Weiter'], 'cancel' => 'Abbrechen', 'check' => 'Überprüfen', 'preview' => 'Vorschau', 'import' => ['Import'], 'icssource' => ['Quelle']];
         $GLOBALS['TL_LANG']['MSC']['import_calendar'] = ['Kalender importieren'];
@@ -91,6 +94,7 @@ final class ImportBackendControllerTest extends ContaoTestCase
         $calendar = new CalendarModel();
         $calendar->id = 3;
         $calendar->title = 'Club';
+
         Registry::getInstance()->register($calendar);
 
         $this->dataContainer = $this->createMock(DC_IcalImport::class);
@@ -98,6 +102,7 @@ final class ImportBackendControllerTest extends ContaoTestCase
             ->method('getBoxes')
             ->willReturn([])
         ;
+
         $this->icsImporter = $this->createMock(IcsFileImporter::class);
         $this->csvImport = $this->createMock(CsvImport::class);
     }
@@ -130,16 +135,15 @@ final class ImportBackendControllerTest extends ContaoTestCase
     public function testImportsAnIcsFileWithTheTimezoneOfTheSystem(): void
     {
         $this->submit(['startDate' => '2026-01-01', 'endDate' => '2026-12-31', 'timeshift' => 2, 'deleteCalendar' => true, 'filterEventTitle' => 'Training'], ['system/tmp/club.ics']);
+
         $this->icsImporter
             ->method('load')
             ->willReturn(new Vcalendar())
         ;
-
         $this->icsImporter
             ->method('checkTimezone')
             ->willReturn(TimezoneCheck::Matches)
         ;
-
         $this->icsImporter
             ->expects($this->once())
             ->method('import')
@@ -166,23 +170,22 @@ final class ImportBackendControllerTest extends ContaoTestCase
     public function testAsksForTheTimezoneIfTheFileHasAnotherOne(): void
     {
         $this->submit(['startDate' => '2026-01-01', 'endDate' => '', 'timeshift' => 0], ['system/tmp/club.ics']);
+
         $cal = new Vcalendar();
         $cal->setXprop(IcalInterface::X_WR_TIMEZONE, 'America/New_York');
+
         $this->icsImporter
             ->method('load')
             ->willReturn($cal)
         ;
-
         $this->icsImporter
             ->method('checkTimezone')
             ->willReturn(TimezoneCheck::Differs)
         ;
-
         $this->icsImporter
             ->method('getTimezone')
             ->willReturn(['X-WR-TIMEZONE', 'America/New_York'])
         ;
-
         $this->icsImporter
             ->expects($this->never())
             ->method('import')
@@ -202,12 +205,13 @@ final class ImportBackendControllerTest extends ContaoTestCase
     public function testImportsWithTheChosenTimezoneIfTheFileHasNone(): void
     {
         $this->session->set(self::SESSION_KEY, $this->state(['mode' => 'missing']));
+
         $this->submit(['timezone' => 'Europe/Paris']);
+
         $this->icsImporter
             ->method('load')
             ->willReturn(new Vcalendar())
         ;
-
         $this->icsImporter
             ->expects($this->once())
             ->method('import')
@@ -223,12 +227,13 @@ final class ImportBackendControllerTest extends ContaoTestCase
     public function testUsesTheTimezoneOfTheSystemIfTheUserCorrectsIt(): void
     {
         $this->session->set(self::SESSION_KEY, $this->state(['mode' => 'differs', 'fileTimezone' => 'America/New_York']));
+
         $this->submit(['correctTimezone' => '1']);
+
         $this->icsImporter
             ->method('load')
             ->willReturn(new Vcalendar())
         ;
-
         $this->icsImporter
             ->expects($this->once())
             ->method('import')
@@ -241,6 +246,7 @@ final class ImportBackendControllerTest extends ContaoTestCase
     public function testCancelDeletesTheUploadedIcsFile(): void
     {
         $this->session->set(self::SESSION_KEY, $this->state(['mode' => 'missing']));
+
         $this->icsImporter
             ->expects($this->once())
             ->method('delete')
@@ -261,6 +267,7 @@ final class ImportBackendControllerTest extends ContaoTestCase
     public function testCancelDeletesTheUploadedCsvFile(): void
     {
         $this->session->set(self::SESSION_KEY, $this->state(['type' => 'csv', 'file' => 'system/tmp/events.csv']));
+
         $this->csvImport
             ->expects($this->once())
             ->method('delete')
@@ -280,6 +287,7 @@ final class ImportBackendControllerTest extends ContaoTestCase
     public function testRejectsASubmitWithoutFile(): void
     {
         $this->submit(['startDate' => '2026-01-01'], []);
+
         $this->icsImporter
             ->expects($this->never())
             ->method('import')
@@ -295,6 +303,7 @@ final class ImportBackendControllerTest extends ContaoTestCase
     public function testRejectsOtherFileTypes(): void
     {
         $this->submit(['startDate' => '2026-01-01'], ['system/tmp/notes.txt']);
+
         $this->icsImporter
             ->expects($this->never())
             ->method('load')
@@ -309,6 +318,7 @@ final class ImportBackendControllerTest extends ContaoTestCase
     public function testContinuesWithTheAssignmentOfTheColumnsForACsvFile(): void
     {
         $this->submit(['startDate' => '2026-01-01', 'endDate' => '', 'timeshift' => 0], ['system/tmp/events.csv']);
+
         $this->csvImport
             ->method('readPreview')
             ->willReturn(['header' => ['Titel', 'Datum'], 'rows' => []])
@@ -329,11 +339,11 @@ final class ImportBackendControllerTest extends ContaoTestCase
     public function testRejectsACsvFileWithoutHeader(): void
     {
         $this->submit(['startDate' => '2026-01-01'], ['system/tmp/events.csv']);
+
         $this->csvImport
             ->method('readPreview')
             ->willReturn(['header' => [], 'rows' => []])
         ;
-
         $this->csvImport
             ->expects($this->once())
             ->method('delete')
@@ -348,17 +358,17 @@ final class ImportBackendControllerTest extends ContaoTestCase
     public function testImportsACsvFileWithTheAssignedColumns(): void
     {
         $this->session->set(self::SESSION_KEY, $this->state(['type' => 'csv', 'file' => 'system/tmp/events.csv']));
+
         $this->submit(['encoding' => 'utf8', 'dateFormat' => 'd.m.Y', 'timeFormat' => 'H:i', 'mapping_0' => 'title', 'mapping_1' => 'startDate', 'mapping_2' => '']);
+
         $this->csvImport
             ->method('readPreview')
             ->willReturn(['header' => ['Titel', 'Datum', 'Ort'], 'rows' => []])
         ;
-
         $this->csvImport
             ->method('getCalendarFields')
             ->willReturn(['title' => 'Titel'])
         ;
-
         $this->csvImport
             ->expects($this->once())
             ->method('delete')
@@ -404,11 +414,13 @@ final class ImportBackendControllerTest extends ContaoTestCase
     {
         $this->stateValid = false;
         $this->session->set(self::SESSION_KEY, $this->state(['type' => 'csv', 'file' => 'system/tmp/events.csv']));
+
         $this->csvImport
             ->expects($this->once())
             ->method('delete')
             ->with('system/tmp/events.csv')
         ;
+
         $this->submit(['startDate' => '2026-01-01'], []);
 
         $this->call($this->request());
@@ -420,11 +432,13 @@ final class ImportBackendControllerTest extends ContaoTestCase
     public function testDropsAStateThatIsTooOld(): void
     {
         $this->session->set(self::SESSION_KEY, $this->state(['created' => time() - 7200]));
+
         $this->icsImporter
             ->expects($this->once())
             ->method('delete')
             ->with('system/tmp/club.ics')
         ;
+
         $this->submit(['startDate' => '2026-01-01'], []);
 
         $this->call($this->request());
@@ -435,17 +449,16 @@ final class ImportBackendControllerTest extends ContaoTestCase
     public function testDropsACsvImportWhoseFileHasNoHeader(): void
     {
         $this->session->set(self::SESSION_KEY, $this->state(['type' => 'csv', 'file' => 'system/tmp/events.csv']));
+
         $this->csvImport
             ->method('readPreview')
             ->willReturn(['header' => [], 'rows' => []])
         ;
-
         $this->csvImport
             ->expects($this->once())
             ->method('delete')
             ->with('system/tmp/events.csv')
         ;
-
         $this->csvImport
             ->expects($this->never())
             ->method('import')
@@ -461,11 +474,11 @@ final class ImportBackendControllerTest extends ContaoTestCase
     public function testDropsACsvImportWhoseFileCannotBeRead(): void
     {
         $this->session->set(self::SESSION_KEY, $this->state(['type' => 'csv', 'file' => 'system/tmp/events.csv']));
+
         $this->csvImport
             ->method('readPreview')
             ->willThrowException(new \InvalidArgumentException('Invalid csv file path'))
         ;
-
         $this->csvImport
             ->expects($this->never())
             ->method('import')
@@ -479,22 +492,21 @@ final class ImportBackendControllerTest extends ContaoTestCase
     public function testDoesNotImportACsvFileWithoutAssignedColumn(): void
     {
         $this->session->set(self::SESSION_KEY, $this->state(['type' => 'csv', 'file' => 'system/tmp/events.csv', 'deleteCalendar' => true]));
+
         $this->submit(['encoding' => 'utf8', 'dateFormat' => 'd.m.Y', 'timeFormat' => 'H:i', 'mapping_0' => '', 'mapping_1' => '']);
+
         $this->csvImport
             ->method('readPreview')
             ->willReturn(['header' => ['Titel', 'Datum'], 'rows' => []])
         ;
-
         $this->csvImport
             ->method('getCalendarFields')
             ->willReturn(['title' => 'Titel'])
         ;
-
         $this->csvImport
             ->expects($this->never())
             ->method('import')
         ;
-
         $this->csvImport
             ->expects($this->never())
             ->method('delete')
@@ -509,19 +521,19 @@ final class ImportBackendControllerTest extends ContaoTestCase
     public function testChecksTheCsvFileAgainWithoutImportingIt(): void
     {
         $this->session->set(self::SESSION_KEY, $this->state(['type' => 'csv', 'file' => 'system/tmp/events.csv']));
+
         $this->submit(['encoding' => 'latin1', 'dateFormat' => 'd.m.Y', 'timeFormat' => 'H:i', 'mapping_0' => 'title']);
+
         $this->csvImport
             ->expects($this->once())
             ->method('readPreview')
             ->with('system/tmp/events.csv', 'latin1')
             ->willReturn(['header' => ['Titel'], 'rows' => [['Training']]])
         ;
-
         $this->csvImport
             ->method('getCalendarFields')
             ->willReturn(['title' => 'Titel'])
         ;
-
         $this->csvImport
             ->expects($this->never())
             ->method('import')
@@ -539,11 +551,11 @@ final class ImportBackendControllerTest extends ContaoTestCase
     public function testRejectsSeveralFiles(): void
     {
         $this->submit(['startDate' => '2026-01-01'], ['system/tmp/a.ics', 'system/tmp/b.ics']);
+
         $this->icsImporter
             ->expects($this->never())
             ->method('load')
         ;
-
         $this->icsImporter
             ->expects($this->exactly(2))
             ->method('delete')
@@ -558,21 +570,19 @@ final class ImportBackendControllerTest extends ContaoTestCase
     public function testAsksForTheTimezoneIfTheFileHasNone(): void
     {
         $this->submit(['startDate' => '2026-01-01', 'endDate' => '', 'timeshift' => 0], ['system/tmp/club.ics']);
+
         $this->icsImporter
             ->method('load')
             ->willReturn(new Vcalendar())
         ;
-
         $this->icsImporter
             ->method('checkTimezone')
             ->willReturn(TimezoneCheck::Missing)
         ;
-
         $this->icsImporter
             ->method('getTimezone')
             ->willReturn(null)
         ;
-
         $this->icsImporter
             ->expects($this->never())
             ->method('import')
@@ -586,12 +596,13 @@ final class ImportBackendControllerTest extends ContaoTestCase
     public function testReportsAnImportErrorAndLogsIt(): void
     {
         $this->session->set(self::SESSION_KEY, $this->state(['mode' => 'missing']));
+
         $this->submit(['timezone' => 'Europe/Paris']);
+
         $this->icsImporter
             ->method('load')
             ->willReturn(new Vcalendar())
         ;
-
         $this->icsImporter
             ->method('import')
             ->willThrowException(new \RuntimeException('database is gone'))
@@ -621,17 +632,14 @@ final class ImportBackendControllerTest extends ContaoTestCase
             ->method('isValidSubmit')
             ->willReturn(true)
         ;
-
         $this->dataContainer
             ->method('getValues')
             ->willReturn($values)
         ;
-
         $this->dataContainer
             ->method('upload')
             ->willReturn($uploaded)
         ;
-
         $this->dataContainer
             ->method('getDefaultDate')
             ->willReturn('2028-12-31')

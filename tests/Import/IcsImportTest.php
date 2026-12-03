@@ -44,10 +44,12 @@ final class IcsImportTest extends ContaoTestCase
         $this->bootContao();
 
         $this->previousTimezone = date_default_timezone_get();
+
         date_default_timezone_set('Europe/Berlin');
 
         $reflection = new \ReflectionClass(IcsImport::class);
         $this->import = $reflection->newInstanceWithoutConstructor();
+
         $reflection->getProperty('maxRepeatCount')->setValue($this->import, 365);
     }
 
@@ -84,8 +86,10 @@ final class IcsImportTest extends ContaoTestCase
     {
         $cal = new Vcalendar();
         $cal->parse("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//test//EN\r\nBEGIN:VEVENT\r\nUID:1\r\nDTSTAMP:20240101T000000Z\r\nDTSTART;VALUE=DATE:20240501\r\nDTEND;VALUE=DATE:20240502\r\nSUMMARY:Day\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n");
+
         $vevent = $cal->getComponent(1);
         $this->assertInstanceOf(Vevent::class, $vevent);
+
         $pc = $vevent->getDtstart(true);
         $this->assertInstanceOf(Pc::class, $pc);
 
@@ -178,6 +182,7 @@ final class IcsImportTest extends ContaoTestCase
     {
         $reflection = new \ReflectionClass(IcsImport::class);
         $import = $reflection->newInstanceWithoutConstructor();
+
         $reflection->getProperty('maxRepeatCount')->setValue($import, 10);
 
         $event = $this->event([
@@ -377,6 +382,7 @@ final class IcsImportTest extends ContaoTestCase
 
             $vevent = $calendar->getComponent(IcalInterface::VEVENT);
             $this->assertInstanceOf(Vevent::class, $vevent);
+
             $dtstart = $vevent->getDtstart(true);
             [$start] = $this->import->getDateFromPc($dtstart, 'Europe/Berlin');
 
@@ -451,6 +457,7 @@ final class IcsImportTest extends ContaoTestCase
 
         $calendar = new CalendarModel();
         $calendar->id = 1;
+
         Registry::getInstance()->register($calendar);
 
         $event = $this->event([
@@ -476,6 +483,7 @@ final class IcsImportTest extends ContaoTestCase
             '&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; Fish &amp; Chips',
             $this->call('encodeImportedText', '<script>alert("x")</script>{{file::1}} Fish & Chips'),
         );
+
         $this->assertSame('Tom &amp; Jerry', $this->call('encodeImportedText', 'Tom &amp; Jerry'));
     }
 
@@ -538,6 +546,7 @@ final class IcsImportTest extends ContaoTestCase
     private function dtstart(string $line): Pc
     {
         $ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:x\r\nBEGIN:VEVENT\r\nUID:1\r\nDTSTAMP:20240101T000000Z\r\n".$line."\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+
         $calendar = new Vcalendar();
         $calendar->parse($ics);
 

@@ -26,6 +26,7 @@ class TimezoneUtil
             if (!\array_key_exists($parts[0], $arrTz)) {
                 $arrTz[$parts[0]] = [];
             }
+
             $arrTz[$parts[0]][$identifier] = $identifier;
         }
 

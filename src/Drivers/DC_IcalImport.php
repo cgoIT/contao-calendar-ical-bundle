@@ -53,6 +53,7 @@ class DC_IcalImport extends DataContainer
     public function initialize(int $calendarId, string $palette, array $defaults = []): void
     {
         self::loadDataContainer(self::TABLE);
+
         $this->framework->getAdapter(System::class)->loadLanguageFile('default');
 
         $this->intId = $calendarId;
@@ -148,6 +149,7 @@ class DC_IcalImport extends DataContainer
 
             if ([] !== $fields && preg_match('/^\{(.+?)(?::(.+))?\}$/', $fields[0], $matches)) {
                 [, $key, $class] = $matches + [2 => ''];
+
                 array_shift($fields);
             }
 

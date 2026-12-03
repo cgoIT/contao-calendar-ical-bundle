@@ -24,6 +24,7 @@ final class DC_IcalImportTest extends ContaoTestCase
         parent::setUp();
 
         $this->bootContao();
+
         $this->driver = (new \ReflectionClass(DC_IcalImport::class))->newInstanceWithoutConstructor();
 
         $GLOBALS['TL_DCA'][DC_IcalImport::TABLE] = [

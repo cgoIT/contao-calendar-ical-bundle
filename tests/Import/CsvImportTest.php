@@ -79,9 +79,11 @@ final class CsvImportTest extends TestCase
     public function testDeletesOnlyUploadedCsvFiles(): void
     {
         $dir = sys_get_temp_dir().'/cgoit-csv-'.bin2hex(random_bytes(4));
+
         $filesystem = new Filesystem();
         $filesystem->dumpFile($dir.'/system/tmp/events.csv', 'a');
         $filesystem->dumpFile($dir.'/files/events.csv', 'a');
+
         $this->useDirectory($dir);
 
         $this->import->delete('system/tmp/events.csv');

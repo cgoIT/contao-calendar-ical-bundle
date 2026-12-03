@@ -45,8 +45,15 @@ class IcsFeedController extends AbstractController
 
         $arrAllCalendars = CalendarModel::findMultipleByIds(StringUtil::deserialize($pageModel->ical_calendar, true));
         $arrCalendars = $this->accessChecker->filterCalendars($arrAllCalendars);
-        $vCalendar = $this->icsExport->getVcalendar($arrCalendars, $startDate, $endDate,
-            $pageModel->ical_title, $pageModel->ical_description, $pageModel->ical_prefix);
+
+        $vCalendar = $this->icsExport->getVcalendar(
+            $arrCalendars,
+            $startDate,
+            $endDate,
+            $pageModel->ical_title,
+            $pageModel->ical_description,
+            $pageModel->ical_prefix,
+        );
 
         $this->tagResponse($arrCalendars);
 
