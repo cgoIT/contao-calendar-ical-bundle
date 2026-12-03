@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.0.1](https://github.com/cgoIT/contao-calendar-ical-bundle/compare/v6.0.0...v6.0.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **backend:** recreate the ICS files without any calendar ([c525dd6](https://github.com/cgoIT/contao-calendar-ical-bundle/commit/c525dd621df2d7fc8402ae83d22bc4174b30ea66))
+
 ## [6.0.0](https://github.com/cgoIT/contao-calendar-ical-bundle/compare/v5.9.17...v6.0.0) (2026-10-13)
 
 
