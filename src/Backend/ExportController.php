@@ -50,7 +50,7 @@ class ExportController
             $this->removeSubscriptions($objCalendar);
         } else {
             $arrCalendars = $this->findAllCalendars();
-          
+
             $this->removeSubscriptions();
         }
 
